@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>跑单导航 - 德基广场</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background: #f5f5f5;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  background: transparent;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  position: relative;
+  border: 8px solid #1a1a1a;
+}
+
+/* Background */
+.bg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.bg-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Half-screen bottom sheet */
+.bottom-sheet {
+  position: absolute;
+  top: 115px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Drag handle */
+.drag-handle {
+  width: 36px;
+  height: 4px;
+  background: #ddd;
+  border-radius: 2px;
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+
+/* Navigation Header */
+.nav-header {
+  background: #fff;
+  padding: 12px 16px 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid #f0f0f0;
+  position: relative;
+}
+
+.nav-header .close-btn {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #333;
+  cursor: pointer;
+}
+
+.nav-header .destination {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.nav-header .sub-title {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  padding-bottom: 12px;
+}
+
+.tab {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+}
+
+.tab.active {
+  background: #ff6b35;
+  color: #fff;
+  border-radius: 4px;
+}
+
+/* Step Description */
+.step-desc {
+  background: #fff;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #666;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+.step-desc .highlight {
+  color: #333;
+  font-weight: 600;
+}
+
+/* Map Container */
+.map-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: #fff;
+}
+
+.map-slider {
+  display: flex;
+  width: 400%;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.map-panel {
+  width: 25%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: #fff;
+  overflow: hidden;
+  padding: 32px 24px 24px;
+}
+
+.map-panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Background image -->
+  <div class="bg-layer">
+    <img src="image/bg.jpg" alt="背景地图">
+  </div>
+
+  <!-- Bottom Sheet -->
+  <div class="bottom-sheet" id="app">
+    <div class="drag-handle"></div>
+
+    <!-- Navigation Header -->
+    <div class="nav-header">
+      <div class="close-btn">✕</div>
+      <div class="destination">德基广场 4层L4018</div>
+      <div class="sub-title">星巴克咖啡（万达广场店）</div>
+      <div class="tabs">
+        <button class="tab active" data-index="0" onclick="switchTab(0)">出入口</button>
+        <button class="tab" data-index="1" onclick="switchTab(1)">F1</button>
+        <button class="tab" data-index="2" onclick="switchTab(2)">F4</button>
+        <button class="tab" data-index="3" onclick="switchTab(3)">门头</button>
+      </div>
+    </div>
+
+    <!-- Step Description -->
+    <div class="step-desc" id="stepDesc">
+      <span><span class="highlight">入口</span> 从2号门进入 金辉广场</span>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-container">
+      <div class="map-slider" id="mapSlider">
+        <div class="map-panel">
+          <img src="image/1.png" alt="出入口导航">
+        </div>
+        <div class="map-panel">
+          <img src="image/2.png" alt="F1楼层导航">
+        </div>
+        <div class="map-panel">
+          <img src="image/3.png" alt="F4楼层导航">
+        </div>
+        <div class="map-panel">
+          <img src="image/4.png" alt="门头实景">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const stepTexts = [
+  '<span class="highlight">入口</span> 从2号门进入 金辉广场',
+  '<span class="highlight">F1</span> 从右边直走，乘扶梯前往 F4层',
+  '<span class="highlight">F4</span> 出梯后左转走30米，到达 018号 商户',
+  '<span class="highlight">门头</span> 到达 4层 018号 商户'
+];
+
+function switchTab(index) {
+  document.querySelectorAll('.tab').forEach((tab, i) => {
+    tab.classList.toggle('active', i === index);
+  });
+  document.getElementById('mapSlider').style.transform = `translateX(-${index * 25}%)`;
+  document.getElementById('stepDesc').innerHTML = `<span>${stepTexts[index]}</span>`;
+}
+</script>
+
+</body>
+</html>
